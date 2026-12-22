@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Social Media & YouTube Content Maker</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 600px;
+        }
+        h2 {
+            text-align: center;
+            color: #1a202c;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+        select, textarea, button {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e0;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        .generate-btn {
+            background-color: #6b46c1;
+            color: white;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .generate-btn:hover {
+            background-color: #553c9a;
+        }
+        .generate-btn:disabled {
+            background-color: #b794f4;
+            cursor: not-allowed;
+        }
+        .output-wrapper {
+            position: relative;
+        }
+        .output-box {
+            background-color: #f8fafc;
+            padding: 15px;
+            padding-top: 45px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            min-height: 120px;
+            white-space: pre-wrap;
+            color: #2d3748;
+            line-height: 1.6;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: auto;
+            padding: 6px 12px;
+            font-size: 13px;
+            background-color: #edf2f7;
+            color: #2d3748;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 0;
+        }
+        .copy-btn:hover {
+            background-color: #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🚀 Social Media & YouTube AI</h2>
+    
+    <select id="platform">
+        <option value="youtube">🎬 YouTube Viral Titles, Description & Tags</option>
+        <option value="instagram">📸 Instagram Captions & Trending Hashtags</option>
+        <option value="script">🎙️ 1-Minute Reels / Shorts Video Script</option>
+    </select>
+
+    <textarea id="topic" placeholder="നിങ്ങളുടെ വീഡിയോ അല്ലെങ്കിൽ പോസ്റ്റിന്റെ വിഷയം ഇവിടെ എഴുതുക (ഉദാ: Munnar trip vlog, Chicken biriyani recipe)..."></textarea>
+
+    <button class="generate-btn" id="generateBtn" onclick="createContent()">Generate Content ✨</button>
+
+    <div class="output-wrapper">
+        <button class="copy-btn" onclick="copyText()">📋 Copy</button>
+        <div class="output-box" id="output">നിങ്ങളുടെ കണ്ടെന്റ് ഇവിടെ തയ്യാറായി വരും...</div>
+    </div>
+</div>
+
+<script>
+    async function createContent() {
+        const topic = document.getElementById('topic').value.trim();
+        const platform = document.getElementById('platform').value;
+        const outputDiv = document.getElementById('output');
+        const btn = document.getElementById('generateBtn');
+
+        if (!topic) {
+            alert("ദയവായി ഒരു വിഷയം ടൈപ്പ് ചെയ്യുക!");
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerText = "തയ്യാറാക്കുന്നു... (Generating...)";
+        outputDiv.innerText = "മികച്ച ആശയങ്ങൾ കണ്ടെത്തുന്നു...";
+
+        try {
+            const response = await fetch('/api/generate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ topic: topic, platform: platform })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                outputDiv.innerText = data.result;
+            } else {
+                outputDiv.innerText = "Error: " + (data.error || "എന്തോ തകരാർ സംഭവിച്ചു.");
+            }
+        } catch (error) {
+            outputDiv.innerText = "നെറ്റ്‌വർക്ക് തകരാർ. വീണ്ടും ശ്രമിക്കുക.";
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "Generate Content ✨";
+        }
+    }
+
+    function copyText() {
+        const text = document.getElementById('output').innerText;
+        navigator.clipboard.writeText(text);
+        alert("കണ്ടെന്റ് കോപ്പി ചെയ്തു! (Copied to clipboard)");
+    }
+</script>
+
+</body>
+</html>
